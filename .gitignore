@@ -1,0 +1,21 @@
+/target/
+/dist/
+/PLANS.md
+.DS_Store
+*.xcuserstate
+xcuserdata/
+*.dSYM/
+__pycache__/
+
+# Local configuration and Apple signing material
+.env
+.env.*
+!.env.example
+*.p8
+*.p12
+*.key
+*.pem
+*.provisionprofile
+*.mobileprovision
+
+PLANS.md

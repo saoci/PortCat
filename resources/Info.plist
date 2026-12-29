@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "https://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>CFBundleIdentifier</key><string>dev.portcat.macos</string>
+  <key>CFBundleDisplayName</key><string>PortCat</string>
+  <key>CFBundleName</key><string>PortCat</string>
+  <key>CFBundleExecutable</key><string>PortCat</string>
+  <key>CFBundlePackageType</key><string>APPL</string>
+  <key>CFBundleShortVersionString</key><string>0.2.0</string>
+  <key>CFBundleVersion</key><string>4</string>
+  <key>CFBundleURLTypes</key>
+  <array><dict>
+    <key>CFBundleURLName</key><string>dev.portcat.macos.show</string>
+    <key>CFBundleURLSchemes</key><array><string>portcat</string></array>
+    <key>CFBundleTypeRole</key><string>Viewer</string>
+  </dict></array>
+  <key>CFBundleDevelopmentRegion</key><string>en</string>
+  <key>CFBundleLocalizations</key><array><string>en</string><string>zh-Hans</string></array>
+  <key>CFBundleIconFile</key><string>PortCatIcon.icns</string>
+  <key>LSMinimumSystemVersion</key><string>13.0</string>
+  <key>LSEnvironment</key>
+  <dict><key>MallocSpaceEfficient</key><string>1</string></dict>
+  <key>LSUIElement</key><true/>
+  <key>LSMultipleInstancesProhibited</key><true/>
+  <key>NSHighResolutionCapable</key><true/>
+  <key>NSHumanReadableCopyright</key><string>PortCat contributors · MIT</string>
+</dict>
+</plist>

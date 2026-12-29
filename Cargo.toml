@@ -1,0 +1,22 @@
+[package]
+name = "portcat"
+version = "0.2.0"
+edition = "2024"
+rust-version = "1.88"
+description = "A tiny macOS menu bar and CLI for local development servers"
+license = "MIT"
+publish = false
+
+[profile.dev]
+panic = "abort"
+
+[profile.release]
+opt-level = "z"
+codegen-units = 1
+lto = true
+strip = "symbols"
+panic = "abort"
+
+[features]
+# Opt-in AppKit render and integration harness. Never enabled in distribution.
+ui-check = []

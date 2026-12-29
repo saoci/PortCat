@@ -1,0 +1,129 @@
+name: macOS
+
+on:
+  push:
+    branches: ['**']
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    if: github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref_type == 'branch' && !github.event.deleted)
+    runs-on: macos-26
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Compile and test
+        run: |
+          rustup toolchain install stable --profile minimal --component clippy,rustfmt
+          rustup default stable
+          make check
+
+  package:
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref_type == 'tag' && !github.event.deleted)
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { runner: macos-26, arch: arm64 }
+          - { runner: macos-26-intel, arch: x86_64 }
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check the pushed tag and release notes
+        if: github.event_name == 'push'
+        run: python3 -B scripts/release.py --check-tag "$GITHUB_REF_NAME"
+      - name: Build and verify the native archives
+        env:
+          ARCH: ${{ matrix.arch }}
+        run: |
+          test "$(uname -m)" = "$ARCH"
+          rustup toolchain install stable --profile minimal --component clippy,rustfmt
+          rustup default stable
+          make verify
+          mkdir packages
+          cp dist/PortCat-"$ARCH".{dmg,zip}{,.sha256} packages/
+          # Both jobs rebuild the source archive. Only upload one copy.
+          if [[ "$ARCH" == arm64 ]]; then
+            cp dist/PortCat-source.zip{,.sha256} packages/
+          fi
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: packages-${{ matrix.arch }}
+          path: packages/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+          overwrite: true
+
+  assemble:
+    needs: package
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: packages-*
+          path: incoming
+          merge-multiple: true
+      - name: Verify both architectures and generate one SHA-256 manifest
+        run: python3 -B scripts/release.py --from-artifacts incoming
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: PortCat-macOS
+          path: dist/github/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
+          overwrite: true
+
+  publish:
+    needs: assemble
+    if: github.event_name == 'push' && github.ref_type == 'tag' && startsWith(github.ref, 'refs/tags/v') && !github.event.deleted
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    concurrency: release-${{ github.ref }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: PortCat-macOS
+          path: downloads
+      - name: Publish the verified files to the existing tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          cd "downloads/$GITHUB_REF_NAME"
+          sha256sum --check --strict SHA256SUMS.txt
+          version=${GITHUB_REF_NAME#v}
+          prefix="PortCat-$version"
+          notes="$RUNNER_TEMP/notes.md"
+          unzip -p "$prefix-source.zip" "PortCat/docs/releases/$GITHUB_REF_NAME.md" \
+            | sed '1{/^# PortCat /d;}' > "$notes"
+          grep -q '[^[:space:]]' "$notes"
+          flags=(--verify-tag --notes-file "$notes")
+          if [[ "$GITHUB_REF_NAME" == v0.2.0 ]]; then
+            flags+=(--prerelease)
+          fi
+          current=$(gh api "repos/$GH_REPO/commits/tags/$GITHUB_REF_NAME" --jq .sha)
+          if [[ "$current" != "$GITHUB_SHA" ]]; then
+            echo "Tag $GITHUB_REF_NAME moved during the build. Aborting release." >&2
+            exit 1
+          fi
+          gh release create "$GITHUB_REF_NAME" --title "PortCat $version" "${flags[@]}" \
+            "$prefix"-{arm64,x86_64}.{dmg,zip} "$prefix-source.zip" SHA256SUMS.txt

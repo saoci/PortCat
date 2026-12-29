@@ -1,0 +1,30 @@
+name: Bug report
+description: Report unexpected behavior in the menu bar, widget, CLI or build.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        English and 中文 are welcome. Redact private paths, service names and arguments.
+        Please report vulnerabilities privately. See the Security reports section in CONTRIBUTING.md.
+  - type: input
+    id: environment
+    attributes:
+      label: PortCat version, macOS version and Mac chip
+      description: Include whether you used a DMG, ZIP or local build.
+      placeholder: PortCat 0.2.0, macOS 15, Apple M2, DMG
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can we reproduce the problem?
+      description: For missing ports, include the runtime and whether you selected Dev ports or All ports.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: What did you expect and what happened instead?
+      description: For widget issues, include the size, sample time and whether the menu bar app was running.
+    validations:
+      required: true
