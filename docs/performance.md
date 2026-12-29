@@ -4,7 +4,7 @@
 
 ## Results for 0.2.0
 
-One local run on Apple Silicon, macOS 27.0.1, Rust 1.100.1, Apple Clang 21, Swift 6.3 and SDK 26.5. The build targets macOS 13. The profile creates one Python HTTP server on loopback. It runs on a live desktop with the other processes left alone. Values will vary across systems, display scales, input methods and the number of visible services.
+One local run on Apple Silicon, macOS 27.0.1, Rust 1.100.1, Apple Clang 21, Swift 6.3 and SDK 26.5. The build targets macOS 13. The measurement used one local HTTP server on loopback and left other desktop processes running. The current profile starts that server with the Rust test helper. Values will vary across systems, display scales, input methods and the number of visible services.
 
 | arm64 file | Bytes | KiB |
 | --- | ---: | ---: |

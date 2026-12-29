@@ -21,7 +21,7 @@ struct CheckFeed {
         for item in payload["items"] as! [[String: Any]] {
           precondition(Set(item.keys) == ["name", "port", "memory", "cpu"])
         }
-        // A real Python development server must select the automatic dev scope.
+        // A real Rust development server must select the automatic dev scope.
         precondition(!sample.all && sample.memory > 0 && sample.cpu >= 0)
         if sample.count <= 7 {
           let target = sample.items.first { $0.port == port }

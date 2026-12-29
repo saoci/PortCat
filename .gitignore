@@ -5,7 +5,6 @@
 *.xcuserstate
 xcuserdata/
 *.dSYM/
-__pycache__/
 
 # Local configuration and Apple signing material
 .env

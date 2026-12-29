@@ -13,18 +13,19 @@ trap cleanup EXIT
 (cd dist && shasum -a 256 -c "PortCat-$arch.dmg.sha256" "PortCat-$arch.zip.sha256" PortCat-source.zip.sha256)
 check_app() {
     codesign --verify --deep --strict "$1"
-    python3 -B tests/bundle.py "$1"
+    ./tests/bundle.sh "$1"
     extension=Contents/PlugIns/PortCatWidget.appex/Contents/MacOS/PortCatWidget
     cmp "$1/$extension" "dist/PortCat.app/$extension"
     cmp "$1/Contents/Resources/PortCatIcon.icns" dist/PortCat.app/Contents/Resources/PortCatIcon.icns
     exe="$1/Contents/MacOS/PortCat"
     cmp "$exe" dist/portcat
     test "$("$exe" --version)" = "$(dist/portcat --version)"
-    "$exe" list --json | python3 -c 'import json,sys; assert isinstance(json.load(sys.stdin),list)'
+    rows=$("$exe" list --json)
+    printf '{"rows":%s}\n' "$rows" | plutil -extract rows raw -expect array - >/dev/null
 }
 ditto -x -k "dist/PortCat-$arch.zip" "$stage/zip"
 check_app "$stage/zip/PortCat.app"
-PORTCAT="$stage/zip/PortCat.app/Contents/MacOS/PortCat" python3 tests/live.py
+PORTCAT="$stage/zip/PortCat.app/Contents/MacOS/PortCat" cargo test --locked --offline --test live
 hdiutil verify -quiet "dist/PortCat-$arch.dmg"
 mkdir "$stage/image"
 hdiutil attach -readonly -nobrowse -noautoopen -quiet -mountpoint "$stage/image" "dist/PortCat-$arch.dmg"

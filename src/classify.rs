@@ -201,7 +201,13 @@ mod tests {
             )
             .dev
         );
-        assert!(classify("python3", "", b"python3\0-m\0http.server\0", 52829).web);
+        let http = classify("python3", "", b"python3\0-m\0http.server\0", 52829);
+        assert_eq!(http.label, "Python");
+        assert!(http.dev && http.project && http.web);
+        assert_eq!(
+            crate::endpoint("127.0.0.1", 52829, http),
+            "http://127.0.0.1:52829"
+        );
         assert!(classify("node", "", b"node\0vite\0--https\0", 5173).tls);
     }
 }

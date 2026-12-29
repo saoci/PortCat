@@ -4,7 +4,7 @@ PortCat answers two questions quickly. Which project owns a listening port, and 
 
 ## Local development
 
-Use a standard user account on macOS 13 or later. Install recent Apple Command Line Tools, including Swift, a macOS 14 or newer SDK and Python 3, plus Rust 1.88 or newer. The project has no third-party Cargo dependencies or Python packages. Tests use rustfmt and Clippy. The default build targets the host Mac. Development used Swift 6.3 and SDK 26.5.
+Use a standard user account on macOS 13 or later. Install Rust 1.88 or newer and recent Apple Command Line Tools with Swift and a macOS 14 or newer SDK. Tests use rustfmt and Clippy. The project has no third-party Cargo dependencies. The default build targets the host Mac. Development used Swift 6.3 and SDK 26.5.
 
 | Command | What it does |
 | --- | --- |
@@ -17,6 +17,8 @@ Use a standard user account on macOS 13 or later. Install recent Apple Command L
 | `make package` | Creates the application ZIP, installable disk image, source archive and SHA-256 sidecars |
 | `make verify` | Recreates the packages, checks extracted apps and runs `make check` in the extracted source tree |
 | `make release` | Runs verification and prepares versioned downloads, checksums and a GitHub social preview locally |
+
+The CLI and desktop tests share a small Rust server in `tests/support/loopback.rs`. It binds only to `127.0.0.1` and reports the actual port once it is listening. The stop tests target only processes the tests started. The server stays out of the app bundle.
 
 Use a logged-in graphical session for UI, widget and profiling work. Close your copy of PortCat first so the profile is easy to interpret. Keep the screen awake during profiling. The harness briefly displays its own menu item and popover and checks keyboard focus. Its temporary bundles isolate preferences, widget data and URL handling. The normal build excludes the `ui-check` feature.
 

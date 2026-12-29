@@ -262,7 +262,7 @@ int pc_check_ui(void) {
             p.search.stringValue = @(getenv("PORTCAT_TEST_PID"));
             [p searchChanged];
             assert(p.rows.count == 1 && p.rows[0].pid == atoi(getenv("PORTCAT_TEST_PID")));
-            assert(p.rows[0].web && [p.rows[0].runtime isEqual:@"Python"]);
+            assert(p.rows[0].web && [p.rows[0].runtime isEqual:@"Rust"]);
             capture(p, @"live");
             [p clear:nil];
         }

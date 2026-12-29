@@ -21,14 +21,14 @@
 
 ### 从源码编译
 
-安装 Rust 1.88+、Python 3 和较新的 Apple 命令行工具（含 Swift 和 macOS 14 或更高版本的 SDK），然后在项目目录执行以下命令。
+安装 Rust 1.88+ 和较新的 Apple 命令行工具（含 Swift 和 macOS 14 或更高版本的 SDK），然后在项目目录执行以下命令。
 
 ```sh
 make app
 open dist/PortCat.app
 ```
 
-准备好开发工具后即可离线编译，无需第三方 Rust 或 Python 依赖。
+准备好开发工具后即可离线编译，无需第三方 Rust 依赖。
 
 ## 使用
 

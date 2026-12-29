@@ -1,4 +1,4 @@
-.PHONY: app dmg package verify release check ui widgets profile preview
+.PHONY: app dmg package verify release check test-server ui-build ui widgets profile preview
 export CARGO_TARGET_DIR := $(CURDIR)/target
 
 app:
@@ -15,25 +15,33 @@ verify: package
 
 # Prepare local files only. The maintainer chooses when to publish.
 release: verify
-	python3 -B scripts/release.py
+	./scripts/release.sh
 
 check: app
-	python3 -B tests/bundle.py dist/PortCat.app
-	python3 -B tests/release.py
+	./tests/bundle.sh dist/PortCat.app
+	./tests/release.sh
 	cargo fmt --all --check
 	cargo clippy --locked --offline --all-targets --all-features -- -D warnings
-	cargo test --locked --offline
-	PORTCAT=dist/portcat python3 tests/live.py
+	PORTCAT="$(CURDIR)/dist/portcat" cargo test --locked --offline
 
-ui:
-	python3 -B tests/desktop.py
+test-server:
+	cargo build --locked --offline --example loopback
 
-widgets: app
-	python3 -B tests/widget.py
+ui-build: test-server
+	cargo build --release --locked --offline --features ui-check --target-dir target/check
+
+ui: ui-build
+	xcrun swift -warnings-as-errors tests/Desktop.swift ui
+
+widgets: app test-server
+	xcrun swiftc -application-extension -warnings-as-errors -parse-as-library \
+		widget/Feed.swift tests/WidgetFeedCheck.swift -o target/widget-reader
+	xcrun swift -warnings-as-errors tests/Desktop.swift widgets
 	./tests/widget-views.sh
 
-profile: app
-	python3 tests/desktop.py --profile
+profile: app ui-build
+	xcrun clang -O2 tests/memory.c -framework CoreGraphics -o target/memory
+	xcrun swift -warnings-as-errors tests/Desktop.swift profile
 
 preview: ui widgets
 	mkdir -p docs/images

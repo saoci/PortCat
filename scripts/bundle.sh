@@ -25,7 +25,7 @@ xcrun clang -Oz -fobjc-arc -Inative -framework AppKit -framework CoreGraphics \
 "$stage/icon" "$stage/PortCat.iconset" "$extension/Contents/Resources/PortCatMark.png"
 iconutil --convert icns "$stage/PortCat.iconset" --output "$stage/original.icns"
 icon="$app/Contents/Resources/PortCatIcon.icns"
-python3 scripts/compact-icon.py "$stage/original.icns" "$icon"
+xcrun swift -warnings-as-errors scripts/CompactIcon.swift "$stage/original.icns" "$icon"
 # Ensure macOS decodes all sizes exactly as it did before recompression.
 iconutil --convert iconset "$stage/original.icns" --output "$stage/original.iconset"
 iconutil --convert iconset "$icon" --output "$stage/check.iconset"

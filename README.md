@@ -21,14 +21,14 @@ The preview is ad-hoc signed, without a Developer ID signature or Apple notariza
 
 ### Build from source
 
-Install Rust 1.88+, Python 3 and recent Apple Command Line Tools with Swift and the macOS 14 SDK or later. From the project directory, run
+Install Rust 1.88+ and recent Apple Command Line Tools with Swift and the macOS 14 SDK or later. From the project directory, run
 
 ```sh
 make app
 open dist/PortCat.app
 ```
 
-After the tools are installed, the build works offline. It requires no third-party Rust crates or Python packages.
+Once the tools are installed, the build works offline with no third-party Rust crates.
 
 ## Using PortCat
 

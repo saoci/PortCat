@@ -22,11 +22,12 @@ for file in \
     native/Reload.swift native/Views.h native/Views.m native/Widget.m native/proc.c \
     resources/Info.plist widget/Feed.swift widget/Info.plist widget/PortCatWidget.swift \
     widget/Widget.entitlements widget/WidgetContent.swift \
-    scripts/Icon.m scripts/bundle.sh scripts/compact-icon.py scripts/dmg.sh \
-    scripts/source.sh scripts/release.py scripts/SocialPreview.swift \
+    scripts/Icon.m scripts/bundle.sh scripts/CompactIcon.swift scripts/dmg.sh \
+    scripts/source.sh scripts/release.sh scripts/SocialPreview.swift \
     tests/Render.m tests/WidgetFeedCheck.swift tests/WidgetViews.swift tests/archives.sh \
-    tests/bundle.py tests/desktop.py tests/live.py tests/memory.c tests/release.py tests/ui/fixture.rs \
-    tests/widget-views.sh tests/widget.py
+    tests/bundle.sh tests/Desktop.swift tests/live.rs tests/memory.c tests/release.sh tests/ui/fixture.rs \
+    tests/support/loopback.rs tests/support/mod.rs \
+    tests/widget-views.sh
 do
     case "$file" in
         docs/releases/*)

@@ -20,3 +20,7 @@ panic = "abort"
 [features]
 # Opt-in AppKit render and integration harness. Never enabled in distribution.
 ui-check = []
+
+[[example]]
+name = "loopback"
+path = "tests/support/loopback.rs"
